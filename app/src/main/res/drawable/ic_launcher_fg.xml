@@ -5,7 +5,7 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- One UI style mathematically centered 2x2 modular hub emblem (32..76 = 44dp core inside 66dp safe zone) -->
+    <!-- Squircle mathematically centered 2x2 modular hub emblem (32..76 = 44dp core inside 66dp safe zone) -->
     <!-- Top-left pure white tile -->
     <path
         android:fillColor="#FFFFFFFF"
@@ -21,7 +21,7 @@
         android:fillColor="#FFFFFFFF"
         android:pathData="M56,61.5 C56,58.46 58.46,56 61.5,56 L70.5,56 C73.54,56 76,58.46 76,61.5 L76,70.5 C76,73.54 73.54,76 70.5,76 L61.5,76 C58.46,76 56,73.54 56,70.5 Z" />
 
-    <!-- Top-right One UI signature translucent two-tone accent tile (cleanly aligned, zero awkward rotation) -->
+    <!-- Top-right Squircle translucent two-tone accent tile (cleanly aligned, zero awkward rotation) -->
     <path
         android:fillColor="#8CFFFFFF"
         android:pathData="M56,37.5 C56,34.46 58.46,32 61.5,32 L70.5,32 C73.54,32 76,34.46 76,37.5 L76,46.5 C76,49.54 73.54,52 70.5,52 L61.5,52 C58.46,52 56,49.54 56,46.5 Z" />

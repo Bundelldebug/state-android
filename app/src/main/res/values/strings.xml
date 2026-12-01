@@ -59,4 +59,9 @@
     <string name="pref_show_uninstalled">미설치 앱도 허브에 표시</string>
     <string name="about_version">버전</string>
     <string name="about_repo">GitHub 저장소</string>
+    <string name="widget_name">스테이트 · 앱 업데이트 허브</string>
+    <string name="widget_refresh">새로고침</string>
+    <string name="widget_all_latest">모든 앱이 최신 상태예요</string>
+    <string name="widget_installed_short">설치 %1$d/%2$d</string>
+    <string name="widget_empty">설치된 앱을 불러오는 중…</string>
 </resources>

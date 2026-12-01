@@ -108,7 +108,7 @@ public class StateUiTest {
         seedSampleSuiteState();
         act.refreshAllPages();
         assertEquals("스테이트", act.getString(R.string.app_name));
-        assertEquals("9.5.5", MainActivity.VERSION);
+        assertEquals("9.5 A1A1", MainActivity.VERSION);
         assertEquals(2, AppCatalog.pendingUpdates().size());
 
         shot(act.root, 1236, 2745, "phone-apps-light.png");
@@ -173,5 +173,61 @@ public class StateUiTest {
         assertFalse(AppCatalog.isTrustedReleaseUrl(
                 "https://evil.example.com/PrismMusic_Android.apk",
                 "Bundelldebug/prism-music-android"));
+    }
+
+    @Test @Config(qualifiers = "ko-rKR-w412dp-h915dp-xxhdpi")
+    public void nextGenVersioningAndWidgetRender() throws Exception {
+        Context ctx = RuntimeEnvironment.getApplication();
+        AppCatalog.init(ctx);
+        assertEquals("9.5 A1A1", MainActivity.VERSION);
+        assertEquals("9.5 A1A1", AppCatalog.nextVersion("9.5.31"));
+        assertEquals("9.5 A1A2", AppCatalog.nextVersion("9.5 A1A1"));
+        assertEquals("9.5 A1B1", AppCatalog.nextVersion("9.5 A1A9"));
+        assertEquals("9.5 A2A1", AppCatalog.nextVersion("9.5 A1Z9"));
+        assertEquals("9.5 B1A1", AppCatalog.nextVersion("9.5 A9Z9"));
+        assertNull(AppCatalog.nextVersion("9.5 Z9Z9"));
+        assertEquals("9.5 A1A1", AppCatalog.displayVersion("v9.5-A1A1"));
+        assertEquals("9.5 A1A2", AppCatalog.displayVersion("9.5_a1a2"));
+        assertEquals("9.5.31", AppCatalog.displayVersion("v9.5.31"));
+
+        assertTrue(AppCatalog.newer("9.5 A1A1", "9.5.31"));
+        assertTrue(AppCatalog.newer("v9.5-A1A2", "9.5 A1A1"));
+        assertTrue(AppCatalog.newer("9.5.A1B1", "9.5 A1A9"));
+        assertTrue(AppCatalog.newer("9.5 A2A1", "9.5 A1Z9"));
+        assertTrue(AppCatalog.newer("9.5 B1A1", "9.5 A9Z9"));
+        assertFalse(AppCatalog.newer("9.5.31", "9.5 A1A1"));
+        assertFalse(AppCatalog.newer("9.5 A1A1", "9.5 A1A1"));
+
+        seedSampleSuiteState();
+        AppCatalog.APPS.get(0).installed = true;
+        AppCatalog.APPS.get(0).installedVersion = "9.5.31";
+        AppCatalog.APPS.get(0).latestVersion = "9.5 A1A1";
+
+        renderWidgetShot(ctx, false, "widget-state-light.png");
+        renderWidgetShot(ctx, true, "widget-state-dark.png");
+    }
+
+    private void renderWidgetShot(Context ctx, boolean dark, String filename) throws Exception {
+        android.content.res.Configuration cfg = new android.content.res.Configuration(ctx.getResources().getConfiguration());
+        cfg.uiMode = (cfg.uiMode & ~android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                | (dark ? android.content.res.Configuration.UI_MODE_NIGHT_YES : android.content.res.Configuration.UI_MODE_NIGHT_NO);
+        Context themed = ctx.createConfigurationContext(cfg);
+
+        int w = 1080, h = 540;
+        android.widget.FrameLayout wall = new android.widget.FrameLayout(themed);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                dark ? new int[]{0xFF0F172A, 0xFF312E81, 0xFF1E1B4B}
+                     : new int[]{0xFF60A5FA, 0xFF818CF8, 0xFFC084FC});
+        wall.setBackground(bg);
+        wall.setPadding(48, 36, 48, 36);
+
+        android.widget.RemoteViews rv = StateWidget.build(themed);
+        assertNotNull(rv);
+        View widgetView = rv.apply(themed, wall);
+        wall.addView(widgetView, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        shot(wall, w, h, filename);
     }
 }

@@ -16,7 +16,7 @@ import android.widget.FrameLayout;
  * Manages all 7 published apps (Prism, Play, Viewer, Workspace, Aurora, Checker, State).
  */
 public final class MainActivity extends Activity implements Dock.Listener, Header.Listener, AppCatalog.Listener {
-    static final String VERSION = "9.5.5";
+    static final String VERSION = "9.5 A1A1";
 
     FrameLayout root;
     Glass.Backdrop backdrop;
@@ -111,6 +111,7 @@ public final class MainActivity extends Activity implements Dock.Listener, Heade
         AppCatalog.refreshInstalled(this);
         AppCatalog.continuePendingQueue(this);
         refreshAllPages();
+        StateWidget.updateAll(this);
     }
 
     @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
@@ -223,6 +224,7 @@ public final class MainActivity extends Activity implements Dock.Listener, Heade
 
     @Override public void onCatalogChanged() {
         refreshAllPages();
+        StateWidget.updateAll(this);
     }
 
     private void applySystemBars(boolean light) {

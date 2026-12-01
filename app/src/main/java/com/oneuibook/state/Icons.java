@@ -233,7 +233,7 @@ final class Icons {
         }
     }
 
-    /** Renders each suite app's REAL launcher icon (installed PackageManager icon or exact bundled adaptive icon) clipped to a One UI squircle. */
+    /** Renders each suite app's launcher icon (installed PackageManager icon or bundled adaptive icon) clipped to a rounded squircle. */
     static final class AppBadgeView extends View {
         private final android.graphics.drawable.Drawable iconDrawable;
         private final int fallbackIcon;
@@ -318,7 +318,7 @@ final class Icons {
             }
             c.restore();
 
-            // Subtle One UI squircle edge hairline for crisp contrast on both light & dark cards
+            // Subtle squircle edge hairline for crisp contrast on both light & dark cards
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(1f, Ui.dpf(0.65f)));
             paint.setColor(Ui.dark ? 0x26FFFFFF : 0x16000000);
