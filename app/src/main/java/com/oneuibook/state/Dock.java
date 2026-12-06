@@ -245,12 +245,19 @@ final class Dock extends FrameLayout {
         float lx = Ui.clamp(lensX.value, pill.left + pad + lw / 2f, pill.right - pad - lw / 2f);
         lens.set(lx - lw / 2f, pill.centerY() - lh / 2f, lx + lw / 2f, pill.centerY() + lh / 2f);
 
-        // Active indicator capsule (subtle tinted fill at rest, full refractive lens on drag/lift)
-        if (Ui.gStyle || lf < 0.08f) {
+        // Active indicator capsule (Google gradient in Android style, tinted fill or refractive lens otherwise)
+        if (Ui.eStyle) {
+            fill.setShader(M3Expressive.shader(selected, lens.left, lens.top, lens.right, lens.bottom));
+            fill.setColor(0xFFFFFFFF);
+            fill.setAlpha(Math.round(255 * tabAlpha));
+            c.drawRoundRect(lens, lens.height() / 2f, lens.height() / 2f, fill);
+            fill.setShader(null);
+            fill.setAlpha(255);
+        } else if (Ui.gStyle || lf < 0.08f) {
             fill.setColor(Ui.alpha(Ui.dark ? 0x26FFFFFF : 0x16000000, tabAlpha));
             c.drawRoundRect(lens, lens.height() / 2f, lens.height() / 2f, fill);
         }
-        if (!Ui.gStyle && lf > 0.04f) {
+        if (!Ui.gStyle && !Ui.eStyle && lf > 0.04f) {
             lensGlass.tint = Ui.dark ? 0x0FFFFFFF : 0x0AFFFFFF;
             lensGlass.strokeColor = Ui.dark ? 0x40FFFFFF : 0x1A000000;
             lensGlass.mag = 1f + 0.14f * lf;
@@ -261,13 +268,13 @@ final class Dock extends FrameLayout {
             lensGlass.draw(c, this, backdrop);
         }
 
-        // Draw tabs (dual-pass: inactive outside lens, accent color inside lens)
+        // Draw tabs (dual-pass: inactive outside lens, accent/contrast color inside lens)
         drawTabs(c, Ui.alpha(Ui.text2(), tabAlpha));
         c.save();
         lensPath.reset();
         lensPath.addRoundRect(lens, lens.height() / 2f, lens.height() / 2f, android.graphics.Path.Direction.CW);
         c.clipPath(lensPath);
-        drawTabs(c, Ui.alpha(Ui.ACCENT, tabAlpha));
+        drawTabs(c, Ui.alpha(Ui.eStyle ? M3Expressive.ink(selected) : Ui.ACCENT, tabAlpha));
         c.restore();
 
         // Detached search icon

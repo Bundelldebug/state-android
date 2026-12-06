@@ -205,6 +205,12 @@ final class Glass {
         /** Draws the glass. {@code host} is the view whose canvas we draw into; {@code backdrop} supplies content. */
         void draw(Canvas canvas, View host, Backdrop backdrop) {
             if (alpha <= 0.001f || a.isEmpty()) return;
+            if (Ui.eStyle) {
+                M3Expressive.drawSurface(canvas, a, ra, alpha);
+                if (!b.isEmpty()) M3Expressive.drawSurface(canvas, b, rb, alpha);
+                if (!c.isEmpty()) M3Expressive.drawSurface(canvas, c, rc, alpha);
+                return;
+            }
             outline();
             if (shadowAlpha > 0) {
                 fill.setColor(0x01FFFFFF);

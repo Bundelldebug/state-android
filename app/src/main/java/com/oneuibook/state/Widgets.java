@@ -45,23 +45,29 @@ final class Widgets {
             if (title != null && !title.isEmpty()) {
                 TextView t = Ui.text(c, title, 13f, Ui.semibold, Ui.text2());
                 t.setPadding(Ui.dp(8), Ui.dp(2), Ui.dp(8), Ui.dp(8));
+                M3Expressive.decorateTitle(t);
                 addView(t, MW);
             }
-            card = new LinearLayout(c);
-            card.setOrientation(VERTICAL);
-            GradientDrawable bg = Ui.round(Ui.card(), Ui.cardRadius());
-            bg.setStroke(Math.max(1, Ui.dp(0.6f)), Ui.separator());
-            card.setBackground(bg);
+            if (Ui.eStyle) {
+                card = new M3Expressive.Segments(c);
+            } else {
+                card = new LinearLayout(c);
+                card.setOrientation(VERTICAL);
+                GradientDrawable bg = Ui.round(Ui.card(), Ui.cardRadius());
+                bg.setStroke(Math.max(1, Ui.dp(0.6f)), Ui.separator());
+                card.setBackground(bg);
+            }
             addView(card, MW);
         }
 
         void addCustom(View v) {
-            if (card.getChildCount() > 0) addDivider();
+            if (card.getChildCount() > 0 && !Ui.eStyle) addDivider();
             card.addView(v, MW);
         }
 
         void addRow(int icon, int iconTint, String title, String value, boolean chevron, OnClickListener click) {
-            if (card.getChildCount() > 0) addDivider();
+            if (card.getChildCount() > 0 && !Ui.eStyle) addDivider();
+            int rowIdx = card.getChildCount();
             LinearLayout row = new LinearLayout(getContext());
             row.setOrientation(HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
@@ -71,10 +77,20 @@ final class Widgets {
                 row.setOnClickListener(click);
             }
             if (icon != 0) {
-                Icons.IconView iv = new Icons.IconView(getContext(), icon, 20, iconTint);
-                LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(24), Ui.dp(24));
-                ilp.rightMargin = Ui.dp(12);
-                row.addView(iv, ilp);
+                if (Ui.eStyle) {
+                    android.widget.FrameLayout badge = new android.widget.FrameLayout(getContext());
+                    badge.setBackground(new M3Expressive.ShapeTile(rowIdx));
+                    badge.addView(new Icons.IconView(getContext(), icon, 18, M3Expressive.ink(rowIdx)),
+                            new android.widget.FrameLayout.LayoutParams(Ui.dp(34), Ui.dp(34)));
+                    LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Ui.dp(34), Ui.dp(34));
+                    blp.rightMargin = Ui.dp(12);
+                    row.addView(badge, blp);
+                } else {
+                    Icons.IconView iv = new Icons.IconView(getContext(), icon, 20, iconTint);
+                    LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(Ui.dp(24), Ui.dp(24));
+                    ilp.rightMargin = Ui.dp(12);
+                    row.addView(iv, ilp);
+                }
             }
             TextView tv = Ui.text(getContext(), title, 15f, Ui.medium, Ui.text());
             row.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -139,9 +155,12 @@ final class Widgets {
             for (int i = 0; i < items.length; i++) {
                 final int idx = i;
                 boolean act = i == selected;
-                TextView chip = Ui.text(c, items[i], 13.5f, act ? Ui.semibold : Ui.medium, act ? 0xFFFFFFFF : Ui.text());
+                TextView chip = Ui.text(c, items[i], 13.5f, act ? Ui.semibold : Ui.medium,
+                        act ? (Ui.eStyle ? M3Expressive.ink(i) : 0xFFFFFFFF) : Ui.text());
                 chip.setPadding(Ui.dp(16), Ui.dp(8), Ui.dp(16), Ui.dp(8));
-                chip.setBackground(Ui.round(act ? Ui.ACCENT : Ui.chip(), 100));
+                chip.setBackground(Ui.eStyle
+                        ? new M3Expressive.Fill(act ? 1f : 0f, act ? 100f : 14f, act ? 12f : 100f).hue(i)
+                        : Ui.round(act ? Ui.ACCENT : Ui.chip(), 100));
                 chip.setOnClickListener(v -> cb.onPick(idx));
                 Ui.press(chip, 0.94f);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -209,6 +228,10 @@ final class Widgets {
             float w = getWidth(), h = getHeight();
             float k = Ui.clamp(p.value, 0f, 1f);
             float pr = Ui.clamp(press.value, 0f, 1f);
+            if (Ui.eStyle) {
+                M3Expressive.drawSwitch(c, w, h, k, pr);
+                return;
+            }
             int offCol = Ui.dark ? 0xFF343844 : 0xFFD4D7E2;
             paint.setColor(Ui.mix(offCol, 0xFF34C759, k));
             r.set(0, 0, w, h);
@@ -250,6 +273,10 @@ final class Widgets {
 
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), pad = Ui.dpf(16), th = Ui.dpf(6), cy = h / 2f;
+            if (Ui.eStyle) {
+                M3Expressive.drawSlider(c, pad, w - pad, cy, v, 0f, M3Expressive.surfaceHigh(), M3Expressive.base(M3Expressive.BLUE));
+                return;
+            }
             float usable = Math.max(1f, w - pad * 2);
             p.setColor(Ui.separator());
             rf.set(pad, cy - th / 2f, w - pad, cy + th / 2f);
