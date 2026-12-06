@@ -44,6 +44,10 @@
     <string name="style_label">UI 스타일</string>
     <string name="style_a">A 스타일 (글래스)</string>
     <string name="style_g">G 스타일 (프로스트)</string>
+    <string name="style_e">안드로이드 스타일</string>
+    <string name="btn_add_github">+ GitHub 앱 추가</string>
+    <string name="widget_name_mini">스테이트 · 미니 요약 (4×1)</string>
+    <string name="widget_name_compact">스테이트 · 컴팩트 카드 (2×2)</string>
     <string name="accent_label">강조 색상</string>
     <string name="accent_indigo">인디고</string>
     <string name="accent_blue">블루</string>

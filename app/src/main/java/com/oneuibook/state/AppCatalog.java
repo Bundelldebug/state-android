@@ -2,6 +2,10 @@ package com.oneuibook.state;
 
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -9,8 +13,10 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -59,11 +65,12 @@ final class AppCatalog {
         final String name;
         final String tagline;
         final int category;
-        final String pkg;
+        String pkg;
         final String repo;
         final String apkName;
         final int accent;
         final int icon;
+        final boolean custom;
 
         boolean installed;
         String installedVersion = "";
@@ -76,15 +83,21 @@ final class AppCatalog {
 
         ModuleApp(String id, String name, String tagline, int category, String pkg, String repo,
                   String apkName, int accent, int icon) {
+            this(id, name, tagline, category, pkg, repo, apkName, accent, icon, false);
+        }
+
+        ModuleApp(String id, String name, String tagline, int category, String pkg, String repo,
+                  String apkName, int accent, int icon, boolean custom) {
             this.id = id;
             this.name = name;
             this.tagline = tagline;
             this.category = category;
-            this.pkg = pkg;
+            this.pkg = pkg == null ? "" : pkg;
             this.repo = repo;
             this.apkName = apkName;
             this.accent = accent;
             this.icon = icon;
+            this.custom = custom;
             this.pageUrl = "https://github.com/" + repo + "/releases";
         }
 
@@ -131,9 +144,144 @@ final class AppCatalog {
             APPS.add(new ModuleApp("state", "스테이트", "통합 앱 모듈 허브 및 실시간 업데이트 관리자",
                     CAT_SYSTEM, "com.oneuibook.state", "Bundelldebug/state-android", "State_Android.apk",
                     0xFF4F46E5, Icons.APP_STATE));
+            loadCustomApps(c);
         }
         loadCache(c);
         refreshInstalled(c);
+    }
+
+    private static final Pattern REPO_PAT = Pattern.compile("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$");
+    private static final int[] CUSTOM_ACCENTS = {0xFF1A73E8, 0xFF0FB59D, 0xFF7B61FF, 0xFFF26D21, 0xFFE84593, 0xFF19B36B};
+
+    static String normalizeRepo(String raw) {
+        if (raw == null) return null;
+        String s = raw.trim();
+        s = s.replaceFirst("^https?://(www\\.)?github\\.com/", "");
+        s = s.replaceFirst("/releases.*$", "");
+        s = s.replaceFirst("\\.git$", "");
+        while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
+        return REPO_PAT.matcher(s).matches() ? s : null;
+    }
+
+    private static void loadCustomApps(Context c) {
+        try {
+            String raw = prefs(c).getString("custom_github_apps", "[]");
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o == null) continue;
+                String repo = normalizeRepo(o.optString("repo"));
+                if (repo == null) continue;
+                String id = o.optString("id", "gh_" + Math.abs(repo.toLowerCase(Locale.ROOT).hashCode()));
+                String name = o.optString("name", repo.substring(repo.indexOf('/') + 1));
+                String pkg = o.optString("pkg", "");
+                String tagline = o.optString("tagline", "GitHub · " + repo);
+                int accent = o.optInt("accent", CUSTOM_ACCENTS[Math.abs(repo.hashCode()) % CUSTOM_ACCENTS.length]);
+                boolean exists = false;
+                for (ModuleApp m : APPS) if (m.id.equals(id) || m.repo.equalsIgnoreCase(repo)) { exists = true; break; }
+                if (!exists) APPS.add(new ModuleApp(id, name, tagline, CAT_SYSTEM, pkg, repo, "", accent, Icons.APP_STATE, true));
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private static void saveCustomApps(Context c) {
+        try {
+            JSONArray arr = new JSONArray();
+            for (ModuleApp a : APPS) {
+                if (!a.custom) continue;
+                JSONObject o = new JSONObject();
+                o.put("id", a.id);
+                o.put("name", a.name);
+                o.put("repo", a.repo);
+                o.put("pkg", a.pkg);
+                o.put("tagline", a.tagline);
+                o.put("accent", a.accent);
+                arr.put(o);
+            }
+            prefs(c).edit().putString("custom_github_apps", arr.toString()).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    static String addCustomApp(Context c, String repoInput, String nameInput, String pkgInput, String taglineInput) {
+        String repo = normalizeRepo(repoInput);
+        if (repo == null) return "올바른 GitHub 저장소(owner/repo 또는 URL)를 입력해 주세요.";
+        for (ModuleApp a : APPS) {
+            if (a.repo.equalsIgnoreCase(repo)) return "이미 목록에 있는 GitHub 저장소입니다.";
+        }
+        String defName = repo.substring(repo.indexOf('/') + 1);
+        String name = (nameInput == null || nameInput.trim().isEmpty()) ? defName : nameInput.trim();
+        String pkg = pkgInput == null ? "" : pkgInput.trim();
+        String tagline = (taglineInput == null || taglineInput.trim().isEmpty()) ? ("GitHub · " + repo) : taglineInput.trim();
+        String id = "gh_" + Integer.toHexString(repo.toLowerCase(Locale.ROOT).hashCode());
+        int accent = CUSTOM_ACCENTS[Math.abs(repo.hashCode()) % CUSTOM_ACCENTS.length];
+        ModuleApp added = new ModuleApp(id, name, tagline, CAT_SYSTEM, pkg, repo, "", accent, Icons.APP_STATE, true);
+        APPS.add(added);
+        saveCustomApps(c);
+        refreshInstalled(c);
+        notifyListeners();
+        checkSingleUpdate(c.getApplicationContext(), added);
+        return null;
+    }
+
+    static void removeCustomApp(Context c, ModuleApp target) {
+        if (target == null || !target.custom) return;
+        APPS.remove(target);
+        saveCustomApps(c);
+        prefs(c).edit()
+                .remove("ver_" + target.id)
+                .remove("notes_" + target.id)
+                .remove("apk_" + target.id)
+                .remove("page_" + target.id)
+                .apply();
+        notifyListeners();
+        StateWidget.updateAll(c);
+    }
+
+    static void checkSingleUpdate(Context appCtx, ModuleApp a) {
+        if (a == null || "robolectric".equals(android.os.Build.FINGERPRINT)) return;
+        EXEC.execute(() -> {
+            fetchRelease(appCtx, a);
+            notifyListeners();
+            MAIN.post(() -> StateWidget.updateAll(appCtx));
+        });
+    }
+
+    private static void fetchRelease(Context appCtx, ModuleApp a) {
+        try {
+            HttpURLConnection conn = (HttpURLConnection) new URL(
+                    "https://api.github.com/repos/" + a.repo + "/releases/latest").openConnection();
+            conn.setConnectTimeout(7000);
+            conn.setReadTimeout(7000);
+            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setRequestProperty("User-Agent", "State-Android-Hub/" + MainActivity.VERSION);
+            if (conn.getResponseCode() == 200) {
+                String body = readStream(conn.getInputStream());
+                JSONObject o = new JSONObject(body);
+                String tag = o.optString("tag_name").replaceFirst("^[vV]", "");
+                if (!tag.isEmpty()) {
+                    a.latestVersion = displayVersion(tag);
+                    a.releaseNotes = o.optString("body");
+                    String pg = o.optString("html_url", a.pageUrl);
+                    if (isTrustedReleaseUrl(pg, a.repo)) a.pageUrl = pg;
+                    a.apkUrl = "";
+                    JSONArray assets = o.optJSONArray("assets");
+                    if (assets != null) {
+                        for (int i = 0; i < assets.length(); i++) {
+                            JSONObject as = assets.optJSONObject(i);
+                            if (as != null && as.optString("name").toLowerCase(Locale.US).endsWith(".apk")) {
+                                String cand = as.optString("browser_download_url");
+                                if (isTrustedReleaseUrl(cand, a.repo)) {
+                                    a.apkUrl = cand;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    saveCache(appCtx, a);
+                }
+            }
+            conn.disconnect();
+        } catch (Throwable ignored) {}
     }
 
     private static void loadCache(Context c) {
@@ -162,6 +310,11 @@ final class AppCatalog {
     static void refreshInstalled(Context c) {
         PackageManager pm = c.getPackageManager();
         for (ModuleApp a : APPS) {
+            if (a.pkg == null || a.pkg.isEmpty()) {
+                a.installed = false;
+                a.installedVersion = "";
+                continue;
+            }
             if (a.pkg.equals(c.getPackageName())) {
                 a.installed = true;
                 a.installedVersion = displayVersion(MainActivity.VERSION);
@@ -298,7 +451,13 @@ final class AppCatalog {
             if (path == null) return false;
             int flags = PackageManager.GET_SIGNING_CERTIFICATES;
             PackageInfo arch = pm.getPackageArchiveInfo(path, flags);
-            if (arch == null || !a.pkg.equals(arch.packageName)) return false;
+            if (arch == null || arch.packageName == null || arch.packageName.isEmpty()) return false;
+            if (a.custom && (a.pkg == null || a.pkg.isEmpty())) {
+                a.pkg = arch.packageName;
+                saveCustomApps(appCtx);
+            } else if (!a.pkg.equals(arch.packageName)) {
+                return false;
+            }
             java.util.Set<String> actual = certDigests(arch);
             if (actual.isEmpty()) return false;
             if (a.installed) {
@@ -490,6 +649,10 @@ final class AppCatalog {
 
         Context appCtx = act.getApplicationContext();
         final long expectedId = a.downloadId;
+        final int notifId = 8000 + Math.abs(a.id.hashCode() % 900);
+        postLiveDownloadNotification(appCtx, notifId, a, 0, true, null);
+        startDownloadProgressPolling(appCtx, dm, expectedId, notifId, a);
+
         BroadcastReceiver receiver = new BroadcastReceiver() {
             @Override public void onReceive(Context ctx, Intent intent) {
                 long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
@@ -499,17 +662,22 @@ final class AppCatalog {
                 notifyListeners();
                 Uri apkUri = dm.getUriForDownloadedFile(id);
                 if (apkUri == null) {
+                    cancelLiveDownloadNotification(appCtx, notifId);
                     Toast.makeText(appCtx, R.string.status_install_failed, Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (!verifyDownloadedApk(appCtx, apkUri, destFile, a)) {
                     try { destFile.delete(); } catch (Throwable ignored) {}
+                    cancelLiveDownloadNotification(appCtx, notifId);
                     Toast.makeText(appCtx, a.name + " APK 패키지·서명 검증에 실패해 설치를 중단했습니다.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 Intent install = new Intent(Intent.ACTION_VIEW)
                         .setDataAndType(apkUri, "application/vnd.android.package-archive")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                PendingIntent installPi = PendingIntent.getActivity(appCtx, notifId, install,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                postLiveDownloadNotification(appCtx, notifId, a, 100, false, installPi);
                 try {
                     appCtx.startActivity(install);
                 } catch (Throwable t) {
@@ -518,6 +686,101 @@ final class AppCatalog {
             }
         };
         appCtx.registerReceiver(receiver, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_EXPORTED);
+    }
+
+    private static final String LIVE_DL_CHANNEL = "state_live_download";
+
+    private static void ensureLiveChannel(Context c, NotificationManager nm) {
+        if (nm.getNotificationChannel(LIVE_DL_CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(LIVE_DL_CHANNEL, "다운로드 라이브 알림 (나우바)", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription("APK 다운로드 진행률을 갤럭시 나우바 라이브 알림으로 표시합니다.");
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }
+    }
+
+    private static void startDownloadProgressPolling(Context appCtx, DownloadManager dm, long dlId, int notifId, ModuleApp a) {
+        Runnable poll = new Runnable() {
+            @Override public void run() {
+                if (!a.downloading || a.downloadId != dlId) return;
+                try {
+                    DownloadManager.Query q = new DownloadManager.Query().setFilterById(dlId);
+                    try (Cursor cur = dm.query(q)) {
+                        if (cur != null && cur.moveToFirst()) {
+                            int status = cur.getInt(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                            long done = cur.getLong(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                            long total = cur.getLong(cur.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                            int pct = total > 0 ? (int) Math.max(0, Math.min(99, (done * 100L) / total)) : 0;
+                            if (status == DownloadManager.STATUS_RUNNING || status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_PAUSED) {
+                                postLiveDownloadNotification(appCtx, notifId, a, pct, true, null);
+                                MAIN.postDelayed(this, 500);
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            }
+        };
+        MAIN.postDelayed(poll, 400);
+    }
+
+    private static void postLiveDownloadNotification(Context c, int notifId, ModuleApp a, int pct, boolean ongoing, PendingIntent contentPi) {
+        try {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm == null) return;
+            ensureLiveChannel(c, nm);
+
+            PendingIntent openAppPi = contentPi != null ? contentPi : PendingIntent.getActivity(
+                    c, notifId,
+                    new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
+            String title = ongoing ? (a.name + " 다운로드 중") : (a.name + " 설치 준비 완료");
+            String body = ongoing
+                    ? (pct > 0 ? (pct + "% 완료 · 나우바 실시간 진행") : "GitHub 릴리스에서 APK 받는 중…")
+                    : "눌러서 APK 설치를 진행하세요.";
+            String shortChip = ongoing ? (a.name + " " + pct + "%") : (a.name + " 완료");
+
+            Bundle extras = new Bundle();
+            extras.putBoolean("android.requestPromotedOngoing", ongoing);
+            extras.putString("android.shortCriticalText", shortChip);
+
+            Notification.Builder nb = new Notification.Builder(c, LIVE_DL_CHANNEL)
+                    .setSmallIcon(android.R.drawable.stat_sys_download)
+                    .setContentTitle(title)
+                    .setContentText(body)
+                    .setSubText("스테이트 · 나우바")
+                    .setContentIntent(openAppPi)
+                    .setColor(a.accent)
+                    .setColorized(true)
+                    .setOngoing(ongoing)
+                    .setAutoCancel(!ongoing)
+                    .setOnlyAlertOnce(true)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setCategory(Notification.CATEGORY_PROGRESS)
+                    .setProgress(100, pct, ongoing && pct == 0)
+                    .addExtras(extras);
+
+            try {
+                Class<?> psCls = Class.forName("android.app.Notification$ProgressStyle");
+                Object ps = psCls.getConstructor().newInstance();
+                psCls.getMethod("setProgress", int.class).invoke(ps, pct);
+                nb.setStyle((Notification.Style) ps);
+            } catch (Throwable ignored) {}
+            try {
+                Notification.Builder.class.getMethod("setShortCriticalText", CharSequence.class).invoke(nb, shortChip);
+            } catch (Throwable ignored) {}
+
+            nm.notify(notifId, nb.build());
+        } catch (Throwable ignored) {}
+    }
+
+    private static void cancelLiveDownloadNotification(Context c, int notifId) {
+        try {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm != null) nm.cancel(notifId);
+        } catch (Throwable ignored) {}
     }
 
     static void updateAll(Activity act) {

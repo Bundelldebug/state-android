@@ -108,7 +108,7 @@ public class StateUiTest {
         seedSampleSuiteState();
         act.refreshAllPages();
         assertEquals("스테이트", act.getString(R.string.app_name));
-        assertEquals("9.5 A1A1", MainActivity.VERSION);
+        assertEquals("9.5 A1A2", MainActivity.VERSION);
         assertEquals(2, AppCatalog.pendingUpdates().size());
 
         shot(act.root, 1236, 2745, "phone-apps-light.png");
@@ -179,7 +179,7 @@ public class StateUiTest {
     public void nextGenVersioningAndWidgetRender() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         AppCatalog.init(ctx);
-        assertEquals("9.5 A1A1", MainActivity.VERSION);
+        assertEquals("9.5 A1A2", MainActivity.VERSION);
         assertEquals("9.5 A1A1", AppCatalog.nextVersion("9.5.31"));
         assertEquals("9.5 A1A2", AppCatalog.nextVersion("9.5 A1A1"));
         assertEquals("9.5 A1B1", AppCatalog.nextVersion("9.5 A1A9"));

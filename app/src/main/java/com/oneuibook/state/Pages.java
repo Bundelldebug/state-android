@@ -112,6 +112,13 @@ final class Pages {
                 clp.leftMargin = Ui.dp(10);
                 strip.addView(chk, clp);
             }
+            View spacer = new View(main);
+            strip.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1f));
+            TextView addBtn = Widgets.pillBadge(main, main.getString(R.string.btn_add_github),
+                    Ui.alpha(Ui.ACCENT, 0.16f), Ui.ACCENT);
+            addBtn.setOnClickListener(v -> Widgets.showAddGitHubAppDialog(main, main::refreshAllPages));
+            Ui.press(addBtn, 0.94f);
+            strip.addView(addBtn);
             content.addView(strip, Widgets.MW);
 
             // Category filter chips
@@ -236,11 +243,14 @@ final class Pages {
                     }));
 
             String style = p.getString("ui_style", "a");
-            String[] styleLabels = {main.getString(R.string.style_a), main.getString(R.string.style_g)};
-            int sIdx = "g".equals(style) ? 1 : 0;
+            String[] styleLabels = {main.getString(R.string.style_a), main.getString(R.string.style_g), main.getString(R.string.style_e)};
+            String[] styleVals = {"a", "g", "google"};
+            int sIdx = "google".equals(style) ? 2 : ("g".equals(style) ? 1 : 0);
             appear.addRow(Icons.APPS, Ui.ACCENT, main.getString(R.string.style_label), styleLabels[sIdx], true, v ->
                     Widgets.pickDialog(main, main.getString(R.string.style_label), styleLabels, sIdx, pick -> {
-                        p.edit().putString("ui_style", pick == 1 ? "g" : "a").apply();
+                        p.edit().putString("ui_style", styleVals[pick]).apply();
+                        Ui.init(main, p);
+                        StateWidget.updateAll(main);
                         main.recreate();
                     }));
 
@@ -281,6 +291,8 @@ final class Pages {
                         main.refreshAllPages();
                     });
             upd.addRow(Icons.REFRESH, Ui.ACCENT, main.getString(R.string.btn_check_now), "", true, v -> AppCatalog.checkAllUpdates(main));
+            upd.addRow(Icons.APPS, Ui.ACCENT, main.getString(R.string.btn_add_github), "외부 저장소", true, v ->
+                    Widgets.showAddGitHubAppDialog(main, main::refreshAllPages));
             content.addView(upd, Widgets.MW);
 
             // 3. About

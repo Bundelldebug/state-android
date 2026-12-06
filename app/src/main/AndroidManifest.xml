@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.oneuibook.state"
-    android:versionCode="7"
-    android:versionName="9.5 A1A1">
+    android:versionCode="8"
+    android:versionName="9.5 A1A2">
 
     <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35" />
 
@@ -14,11 +14,16 @@
         <package android:name="com.oneuibook.aurora" />
         <package android:name="com.oneuibook.checker" />
         <package android:name="com.oneuibook.state" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
@@ -47,13 +52,35 @@
 
         <receiver
             android:name=".StateWidget"
-            android:exported="false"
+            android:exported="true"
             android:label="@string/widget_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.oneuibook.state.ACTION_WIDGET_REFRESH" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/state_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".StateWidget$Mini"
+            android:exported="true"
+            android:label="@string/widget_name_mini">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.oneuibook.state.ACTION_WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/state_widget_mini" />
+        </receiver>
+
+        <receiver
+            android:name=".StateWidget$Compact"
+            android:exported="true"
+            android:label="@string/widget_name_compact">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.oneuibook.state.ACTION_WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/state_widget_compact" />
         </receiver>
     </application>
 </manifest>

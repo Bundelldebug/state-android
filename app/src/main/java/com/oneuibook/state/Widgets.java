@@ -325,9 +325,63 @@ final class Widgets {
                 .setView(sv)
                 .setPositiveButton(posLabel, (d, w) -> { if (onAction != null) onAction.run(); })
                 .setNegativeButton(R.string.btn_close, null);
-        if (app.installed && !app.pkg.equals(c.getPackageName())) {
+        if (app.custom) {
+            b.setNeutralButton("목록에서 삭제", (d, w) -> AppCatalog.removeCustomApp(c, app));
+        } else if (app.installed && !app.pkg.equals(c.getPackageName())) {
             b.setNeutralButton(R.string.btn_app_info, (d, w) -> AppCatalog.openAppInfo(c, app));
         }
         b.show();
+    }
+
+    static void showAddGitHubAppDialog(Context c, Runnable onAdded) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(Ui.dp(20), Ui.dp(10), Ui.dp(20), Ui.dp(4));
+
+        android.widget.EditText repoEt = new android.widget.EditText(c);
+        repoEt.setHint("GitHub 저장소 (예: owner/repo 또는 URL)");
+        repoEt.setSingleLine(true);
+        repoEt.setTextColor(Ui.text());
+        repoEt.setHintTextColor(Ui.text3());
+        box.addView(repoEt, MW);
+
+        android.widget.EditText nameEt = new android.widget.EditText(c);
+        nameEt.setHint("앱 이름 (비워두면 저장소 이름 사용)");
+        nameEt.setSingleLine(true);
+        nameEt.setTextColor(Ui.text());
+        nameEt.setHintTextColor(Ui.text3());
+        box.addView(nameEt, MW);
+
+        android.widget.EditText pkgEt = new android.widget.EditText(c);
+        pkgEt.setHint("패키지명 (선택, 예: com.example.app)");
+        pkgEt.setSingleLine(true);
+        pkgEt.setTextColor(Ui.text());
+        pkgEt.setHintTextColor(Ui.text3());
+        box.addView(pkgEt, MW);
+
+        TextView hint = Ui.text(c, "릴리스에 APK가 올라오는 공개 GitHub 프로젝트를 추가할 수 있습니다. 패키지명을 비워두면 첫 APK 설치 시 자동 인식합니다.", 12f, Ui.regular, Ui.text2());
+        hint.setSingleLine(false);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = Ui.dp(8);
+        box.addView(hint, hlp);
+
+        new AlertDialog.Builder(c, Ui.dark ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                .setTitle("GitHub 프로젝트 앱 추가")
+                .setView(box)
+                .setNegativeButton(R.string.btn_cancel, null)
+                .setPositiveButton("추가", (d, w) -> {
+                    String err = AppCatalog.addCustomApp(c,
+                            repoEt.getText().toString(),
+                            nameEt.getText().toString(),
+                            pkgEt.getText().toString(),
+                            "");
+                    if (err != null) {
+                        android.widget.Toast.makeText(c, err, android.widget.Toast.LENGTH_LONG).show();
+                    } else {
+                        android.widget.Toast.makeText(c, "GitHub 앱이 추가되었습니다. 최신 릴리스를 확인합니다.", android.widget.Toast.LENGTH_SHORT).show();
+                        if (onAdded != null) onAdded.run();
+                    }
+                })
+                .show();
     }
 }
