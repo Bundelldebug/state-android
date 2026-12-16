@@ -13,10 +13,10 @@ import android.widget.FrameLayout;
 
 /**
  * State ("스테이트", v9.5.4) — Good Lock-inspired unified Android suite hub & update manager.
- * Manages all 7 published apps (Prism, Play, Viewer, Workspace, Aurora, Checker, State).
+ * Manages the published apps (Prism, Play, Workspace, Checker, State).
  */
 public final class MainActivity extends Activity implements Dock.Listener, Header.Listener, AppCatalog.Listener {
-    static final String VERSION = "9.5 A1A4";
+    static final String VERSION = "9.5 A1A5";
 
     FrameLayout root;
     Glass.Backdrop backdrop;

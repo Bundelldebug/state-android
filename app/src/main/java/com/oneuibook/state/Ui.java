@@ -45,13 +45,12 @@ final class Ui {
 
     static Typeface regular, medium, semibold, bold, heavy;
 
-    static String accentKey(SharedPreferences p) { return p.getString("accent_color", "indigo"); }
+    static String accentKey(SharedPreferences p) { return p.getString("accent_color", "dynamic"); }
 
     static int resolveAccent(Context c, String key) {
         if ("dynamic".equals(key)) {
             try {
-                int col = c.getColor(dark ? android.R.color.system_accent1_300 : android.R.color.system_accent1_600);
-                return (col & 0xFFFFFF) | 0xFF000000;
+                return M3.systemSeed(c);
             } catch (Throwable ignored) { return ACCENT_DEFAULT; }
         }
         for (int i = 0; i < ACCENT_KEYS.length; i++)
@@ -64,17 +63,17 @@ final class Ui {
         fontScale = Math.min(1.3f, c.getResources().getConfiguration().fontScale);
         screenW = c.getResources().getDisplayMetrics().widthPixels;
         screenH = c.getResources().getDisplayMetrics().heightPixels;
-        String stylePref = p.getString("ui_style", "a");
-        eStyle = "google".equals(stylePref);
-        gStyle = "g".equals(stylePref) || eStyle;
+        // Material 3 Expressive is the only design; colors come from the wallpaper or a picked seed.
+        eStyle = true;
+        gStyle = true;
         String theme = p.getString("theme", "system");
         if ("dark".equals(theme)) dark = true;
         else if ("light".equals(theme)) dark = false;
-        else if (eStyle) dark = true;
         else dark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        glass = p.getBoolean("glass", true);
-        glassT = clamp(p.getFloat("glass_t", 0.5f), 0f, 1f);
-        ACCENT = eStyle ? (dark ? 0xFFA8C7FA : 0xFF1A73E8) : resolveAccent(c, accentKey(p));
+        glass = false;
+        glassT = 0.5f;
+        M3.build(resolveAccent(c, accentKey(p)), dark);
+        ACCENT = M3.primary;
         Typeface base = Typeface.SANS_SERIF;
         if (eStyle) {
             try {
@@ -93,20 +92,20 @@ final class Ui {
     static float dpf(float v) { return v * density; }
     static float sp(float v) { return v * density * fontScale; }
 
-    static int bg() { return eStyle ? (dark ? 0xFF111318 : 0xFFF8F9FA) : (dark ? (gStyle ? 0xFF010102 : 0xFF000000) : (gStyle ? 0xFFF2F2F5 : 0xFFF2F2F7)); }
+    static int bg() { return M3.surface; }
     static int groupedBg() { return bg(); }
-    static int card() { return eStyle ? (dark ? 0xFF1D2026 : 0xFFFFFFFF) : (dark ? (gStyle ? 0xFF17171A : 0xFF1C1C1E) : 0xFFFFFFFF); }
-    static int text() { return eStyle ? (dark ? 0xFFE3E7EE : 0xFF1A1C1E) : (dark ? (gStyle ? 0xFFFCFCFF : 0xFFFFFFFF) : (gStyle ? 0xFF010102 : 0xFF000000)); }
-    static int text2() { return eStyle ? (dark ? 0xFFA2ABB8 : 0xFF5F6368) : (dark ? (gStyle ? 0xFF99999E : 0x99EBEBF5) : (gStyle ? 0xFF77777A : 0x993C3C43)); }
-    static int text3() { return dark ? 0x66EBEBF5 : 0x4D3C3C43; }
-    static int chip() { return eStyle ? (dark ? 0xFF282C34 : 0xFFE8EAED) : (dark ? (gStyle ? 0xFF252528 : 0xFF1C1C1E) : (gStyle ? 0xFFE8E8ED : 0xFFE9E9EE)); }
-    static int separator() { return dark ? (gStyle ? 0x1EFFFFFF : 0x24FFFFFF) : (gStyle ? 0x10000000 : 0x16000000); }
-    static int pressed() { return dark ? 0x26FFFFFF : 0x12000000; }
-    static int glassTint() { return eStyle ? (dark ? 0xEE1D2026 : 0xF0FFFFFF) : (dark ? 0x5C1C1C1E : 0x5CFAFAFC); }
-    static int glassStroke() { return eStyle ? (dark ? 0x28A8C7FA : 0x1F1A73E8) : (dark ? 0x33FFFFFF : 0x24000000); }
+    static int card() { return M3.surfaceContainer; }
+    static int text() { return M3.onSurface; }
+    static int text2() { return M3.onSurfaceVariant; }
+    static int text3() { return alpha(M3.onSurface, 0.38f); }
+    static int chip() { return M3.surfaceContainerHigh; }
+    static int separator() { return M3.outlineVariant; }
+    static int pressed() { return alpha(M3.onSurface, 0.10f); }
+    static int glassTint() { return M3.surfaceContainer; }
+    static int glassStroke() { return M3.outlineVariant; }
     static int gStroke() { return dark ? 0x1FFFFFFF : 0x12000000; }
     static int gOutlineTop() { return dark ? 0x24FFFFFF : 0xB2FFFFFF; }
-    static float cardRadius() { return eStyle ? 28f : (gStyle ? 26f : 20f); }
+    static float cardRadius() { return 24f; }
 
     static int gTint(int t) {
         int a = t >>> 24;
@@ -120,15 +119,11 @@ final class Ui {
         return glassT >= 0.5f ? mix(medium, high, (glassT - 0.5f) * 2f) : mix(opaque, medium, glassT * 2f);
     }
 
-    static int barTint() {
-        return dark ? glassBlend(0xFF1C1C1E, 0xA61C1C1E, 0x521C1C1E) : glassBlend(0xFFFAFAFC, 0xA8FAFAFC, 0x40FFFFFF);
-    }
+    static int barTint() { return M3.surfaceContainer; }
 
     static float barBlur() { return glassT >= 0.5f ? lerp(6f, 2f, (glassT - 0.5f) * 2f) : 6f; }
 
-    static int menuTint() {
-        return dark ? glassBlend(0xF51C1C1E, 0xB81C1C1E, 0x8C1C1C1E) : glassBlend(0xF5FAFAFC, 0xBDFAFAFC, 0x8CFAFAFC);
-    }
+    static int menuTint() { return M3.surfaceContainer; }
 
     static int alpha(int color, float a) {
         return (Math.round(Color.alpha(color) * clamp(a, 0f, 1f)) << 24) | (color & 0xFFFFFF);
@@ -166,18 +161,45 @@ final class Ui {
     }
 
     static void press(View v, float scale) {
-        v.setOnTouchListener((view, e) -> {
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    view.animate().scaleX(scale).scaleY(scale).setDuration(110).setInterpolator(STANDARD).start();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    view.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(RECOIL_RELEASE).start();
-                    break;
-            }
-            return false;
-        });
+        float r = -1f;
+        if (v.getBackground() instanceof GradientDrawable) {
+            try { r = ((GradientDrawable) v.getBackground()).getCornerRadius(); } catch (Throwable ignored) {}
+        }
+        v.setForeground(new StateLayer(r));
+    }
+
+    /** M3 state layer: on-surface at 10% while pressed, faded on the fast effects spring, in the control's shape. */
+    static final class StateLayer extends android.graphics.drawable.Drawable {
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF box = new android.graphics.RectF();
+        private final float radius;
+        private final Spring amt = new Spring(3800f, 1f, 0.002f);
+        private boolean down;
+
+        StateLayer(float radius) { this.radius = radius; amt.onUpdate = this::invalidateSelf; }
+
+        @Override public void draw(android.graphics.Canvas c) {
+            if (amt.value <= 0.003f) return;
+            box.set(getBounds());
+            float r = radius < 0 ? Math.min(box.width(), box.height()) / 2f : Math.min(radius, Math.min(box.width(), box.height()) / 2f);
+            paint.setColor(alpha(M3.onSurface, 0.10f * clamp(amt.value, 0f, 1f)));
+            c.drawRoundRect(box, r, r, paint);
+        }
+
+        @Override public boolean isStateful() { return true; }
+
+        @Override protected boolean onStateChange(int[] st) {
+            boolean now = false;
+            for (int x : st) if (x == android.R.attr.state_pressed) now = true;
+            if (now == down) return false;
+            down = now;
+            amt.to(now ? 1f : 0f);
+            return true;
+        }
+
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     static final class Spring implements Choreographer.FrameCallback {

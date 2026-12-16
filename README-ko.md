@@ -2,92 +2,76 @@
 
 <img src="docs/images/icon.png" width="96" alt="스테이트 아이콘">
 
-# 스테이트 (State)
+# 스테이트
 
-**7개 공개 Android 앱 통합 관리 허브 및 GitHub Releases 업데이터**
+Book Project Android 앱을 GitHub 릴리스에서 설치하고 업데이트합니다.
 
-Java · Android 8.0+ · AGSL Liquid Glass · GitHub Releases API
+[![최신 릴리스](https://img.shields.io/github/v/release/Bundelldebug/state-android?label=latest)](https://github.com/Bundelldebug/state-android/releases/latest)
+[![라이선스](https://img.shields.io/github/license/Bundelldebug/state-android)](LICENSE)
 
-[![최신 버전](https://img.shields.io/github/v/release/Bundelldebug/state-android?label=%EC%B5%9C%EC%8B%A0%20%EB%B2%84%EC%A0%84)](https://github.com/Bundelldebug/state-android/releases/latest)
-[![다운로드 수](https://img.shields.io/github/downloads/Bundelldebug/state-android/total?label=%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C)](https://github.com/Bundelldebug/state-android/releases)
-[![라이선스](https://img.shields.io/github/license/Bundelldebug/state-android?label=%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4)](LICENSE)
-
-[**APK 다운로드**](https://github.com/Bundelldebug/state-android/releases/latest) · [모든 릴리스](https://github.com/Bundelldebug/state-android/releases) · [English](README.md)
+[**APK 받기**](https://github.com/Bundelldebug/state-android/releases/latest) · [모든 릴리스](https://github.com/Bundelldebug/state-android/releases) · [English](README.md)
 
 <table>
 <tr>
-<td width="33%"><img src="docs/images/phone-apps-light.png" alt="스테이트 허브 라이트"></td>
-<td width="33%"><img src="docs/images/phone-apps-dark.png" alt="스테이트 허브 다크"></td>
-<td width="33%"><img src="docs/images/phone-settings-light.png" alt="스테이트 설정 화면"></td>
+<td width="33%"><img src="docs/images/phone-apps-light.png" alt="앱 (라이트)"></td>
+<td width="33%"><img src="docs/images/phone-apps-dark.png" alt="앱 (다크)"></td>
+<td width="33%"><img src="docs/images/phone-settings-light.png" alt="설정"></td>
 </tr>
 <tr>
-<td align="center">앱 허브 (라이트)</td>
-<td align="center">앱 허브 (다크)</td>
-<td align="center">설정 및 스타일</td>
+<td align="center">앱 (라이트)</td>
+<td align="center">앱 (다크)</td>
+<td align="center">설정</td>
 </tr>
 </table>
 
 </div>
 
-> 위 이미지는 Robolectric UI 테스트에서 가상의 설치/업데이트 상태를 구성해 렌더링한 화면입니다. 실기기에서의 패키지 설치 및 위젯 배치는 아직 확인하지 못했습니다.
+스크린샷은 Robolectric 테스트에서 예시 설치 상태로 만든 것이며, 휴대폰에서 찍은 것이 아닙니다.
 
-## 차례
+## 기능
 
-[주요 기능](#주요-기능) · [홈 화면 위젯](#홈-화면-위젯) · [설치](#설치) · [개인정보와 네트워크](#개인정보와-네트워크) · [알려진 제한](#알려진-제한) · [빌드](#빌드)
-
-## 주요 기능
-
-- **통합 앱 허브**: `프리즘`, `플레이`, `뷰어`, `워크스페이스`, `오로라`, `체커`, `스테이트` 7종 앱의 설치 여부와 실제 런처 아이콘을 한눈에 보여줍니다.
-- **병렬 업데이트 및 차세대 버전 지원**: GitHub Releases를 병렬 조회하여 구형 `9.5.N` 및 신형 `9.5 A1A1`~`Z9Z9` 태그를 모두 판별하고, 마크다운 패치노트와 개별/전체 순차 업데이트를 지원합니다.
-- **보안 검증**: GitHub Releases HTTPS URL인지, 다운로드한 APK의 패키지명과 기존 설치 앱의 서명 인증서 SHA-256이 일치하는지 대조한 뒤 설치기를 호출합니다.
-- **리퀴드 글래스 & 폴더블 지원**: A/G 스타일, 강조 색상, 글래스 투명도, 라이트/다크 전환 및 폴더블/태블릿 배치를 지원합니다.
-
-## 홈 화면 위젯
+- 프리즘, 플레이, 워크스페이스, 체커, 스테이트의 설치 여부와 새 GitHub 릴리스가 있는지 보여 주고, 하나씩 또는 모두 차례로 설치·업데이트합니다.
+- 릴리스 노트를 보여 줍니다.
+- 다른 앱을 GitHub 저장소로 추가할 수 있습니다.
+- 뷰어(워크스페이스에 합쳐짐)와 오로라(개발 종료)는 더 이상 목록에 나오지 않습니다.
+- Material 3 Expressive 디자인. 색은 배경화면 또는 직접 고른 색을 따르고, 라이트·다크는 시스템 설정을 따릅니다.
+- 설치된 앱 수와 업데이트 수를 보여 주는 홈 화면 위젯.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/widget-state-light.png" alt="스테이트 클리어 글래스 위젯 라이트"></td>
-<td width="50%"><img src="docs/images/widget-state-dark.png" alt="스테이트 클리어 글래스 위젯 다크"></td>
-</tr>
-<tr>
-<td align="center">클리어 리퀴드 글래스 위젯 (라이트)</td>
-<td align="center">클리어 리퀴드 글래스 위젯 (다크)</td>
+<td width="50%"><img src="docs/images/widget-state-light.png" alt="위젯 (라이트)"></td>
+<td width="50%"><img src="docs/images/widget-state-dark.png" alt="위젯 (다크)"></td>
 </tr>
 </table>
 
-설치된 앱 수, 업데이트 필요 상태, 새로고침 버튼과 주요 앱 바로가기를 홈 화면 위젯으로 제공합니다.
-
 ## 설치
 
-**요구 사양:** Android 8.0 (API 26) 이상
+Android 12(API 31) 이상이 필요합니다.
 
-1. [최신 릴리스](https://github.com/Bundelldebug/state-android/releases/latest)에서 `State_Android.apk`를 받아 설치합니다.
-2. 출처를 알 수 없는 앱 설치 허용이 필요하면 허용해 주세요.
+1. [최신 릴리스](https://github.com/Bundelldebug/state-android/releases/latest)에서 `State_Android.apk`를 받습니다.
+2. 브라우저나 파일 앱의 설치 허용을 묻으면 허용합니다.
 
-> **자체 서명 APK입니다.** Play 프로텍트 확인 메시지가 표시될 수 있습니다.
+APK는 이 프로젝트의 자체 키로 서명되어 Play 프로텍트가 확인을 요청할 수 있습니다.
 
 ## 개인정보와 네트워크
 
-- **수집 서버 없음**: 설정 및 캐시는 기기 내부에만 저장됩니다.
-- **HTTPS 전용 통신**: `allowBackup=false`, `network_security_config` HTTPS 강제, 카탈로그 1 MB 상한 및 GitHub Releases URL/서명 SHA-256 검증이 적용되어 있습니다.
+- 사용 통계를 보내지 않습니다. 설정과 릴리스 목록 캐시는 기기에만 저장됩니다.
+- `api.github.com`과 GitHub 릴리스 다운로드 주소에만 HTTPS로 접속합니다. 설치 전에 패키지 이름과, 이미 설치된 앱이면 서명 인증서가 같은지 확인합니다.
 
-## 알려진 제한
+## 확인하지 못한 것
 
-- Robolectric 가상 환경의 빌드·UI·위젯 테스트(`OK (5 tests)`)는 통과했으나 **실기기 설치·업데이트 큐 실행은 확인하지 못했습니다.**
-- 문제는 [Issues](https://github.com/Bundelldebug/state-android/issues)에 Android 버전과 재현 순서를 함께 남겨 주세요.
+- Robolectric 테스트 5개는 통과했습니다. 실제 휴대폰에서 앱을 받아 설치하는 과정은 확인하지 못했습니다.
 
 ## 빌드
 
-JDK 21 및 Android SDK Build-Tools 35(`aapt2`, `d8`, `zipalign`, `apksigner`)가 필요합니다.
+JDK 21과 Android SDK Build-Tools 35(`aapt2`, `d8`, `zipalign`, `apksigner`)가 필요합니다.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-빌드 후 `dist/State_Android.apk`가 생성됩니다.
+결과물: `dist/State_Android.apk`
 
 ## 라이선스
 
-[MIT License](LICENSE)
-
-삼성전자 또는 Apple Inc.와 무관한 개인 오픈소스 프로젝트입니다. 표시되는 상표 및 아이콘은 각 소유자에게 있습니다.
+[MIT 라이선스](LICENSE). Samsung Electronics, Google, Apple과 관계없는 프로젝트입니다.

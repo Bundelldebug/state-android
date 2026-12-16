@@ -133,6 +133,7 @@ final class Widgets {
         }
 
         private void addDivider() {
+            if (Ui.eStyle) return; // M3E segmented lists separate items with a gap, not a line
             View d = new View(getContext());
             d.setBackgroundColor(Ui.separator());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Ui.dp(0.6f)));
@@ -156,7 +157,7 @@ final class Widgets {
                 final int idx = i;
                 boolean act = i == selected;
                 TextView chip = Ui.text(c, items[i], 13.5f, act ? Ui.semibold : Ui.medium,
-                        act ? (Ui.eStyle ? M3Expressive.ink(i) : 0xFFFFFFFF) : Ui.text());
+                        act ? M3.onPrimary : (Ui.eStyle ? M3.onSecondaryContainer : Ui.text()));
                 chip.setPadding(Ui.dp(16), Ui.dp(8), Ui.dp(16), Ui.dp(8));
                 chip.setBackground(Ui.eStyle
                         ? new M3Expressive.Fill(act ? 1f : 0f, act ? 100f : 14f, act ? 12f : 100f).hue(i)

@@ -191,7 +191,7 @@ final class Pages {
 
             TextView actBtn = Ui.text(main,
                     pending.isEmpty() ? main.getString(R.string.btn_check_now) : main.getString(R.string.btn_update_all),
-                    13f, Ui.semibold, 0xFFFFFFFF);
+                    13f, Ui.semibold, M3.onPrimary);
             actBtn.setPadding(Ui.dp(14), Ui.dp(9), Ui.dp(14), Ui.dp(9));
             actBtn.setBackground(Ui.round(Ui.ACCENT, 100));
             actBtn.setOnClickListener(v -> {
@@ -242,18 +242,6 @@ final class Pages {
                         main.recreate();
                     }));
 
-            String style = p.getString("ui_style", "a");
-            String[] styleLabels = {main.getString(R.string.style_a), main.getString(R.string.style_g), main.getString(R.string.style_e)};
-            String[] styleVals = {"a", "g", "google"};
-            int sIdx = "google".equals(style) ? 2 : ("g".equals(style) ? 1 : 0);
-            appear.addRow(Icons.APPS, Ui.ACCENT, main.getString(R.string.style_label), styleLabels[sIdx], true, v ->
-                    Widgets.pickDialog(main, main.getString(R.string.style_label), styleLabels, sIdx, pick -> {
-                        p.edit().putString("ui_style", styleVals[pick]).apply();
-                        Ui.init(main, p);
-                        StateWidget.updateAll(main);
-                        main.recreate();
-                    }));
-
             String accKey = Ui.accentKey(p);
             String[] accLabels = new String[Ui.ACCENT_LABELS.length];
             int aIdx = 0;
@@ -268,17 +256,6 @@ final class Pages {
                         main.recreate();
                     }));
 
-            LinearLayout sliderBox = new LinearLayout(main);
-            sliderBox.setOrientation(LinearLayout.VERTICAL);
-            sliderBox.setPadding(Ui.dp(16), Ui.dp(12), Ui.dp(16), Ui.dp(8));
-            sliderBox.addView(Ui.text(main, main.getString(R.string.glass_transparency), 14.5f, Ui.medium, Ui.text()));
-            sliderBox.addView(new Widgets.GlassSlider(main, Ui.glassT, val -> {
-                Ui.glassT = val;
-                p.edit().putFloat("glass_t", val).apply();
-                main.header.invalidate();
-                main.dock.invalidate();
-            }));
-            appear.addCustom(sliderBox);
             content.addView(appear, Widgets.MW);
 
             // 2. Update Management (Kyant0 LiquidToggles)
@@ -404,7 +381,7 @@ final class Pages {
                 : (isSelf ? "최신"
                 : (a.installed ? m.getString(R.string.btn_open) : m.getString(R.string.btn_install))));
         int btnBg = isUpdate ? Ui.ACCENT : (a.installed ? Ui.chip() : Ui.alpha(Ui.ACCENT, 0.14f));
-        int btnFg = isUpdate ? 0xFFFFFFFF : (isSelf ? Ui.text2() : (a.installed ? Ui.text() : Ui.ACCENT));
+        int btnFg = isUpdate ? M3.onPrimary : (isSelf ? Ui.text2() : (a.installed ? Ui.text() : Ui.ACCENT));
 
         TextView actionBtn = Ui.text(m, btnLabel, 12.5f, Ui.semibold, btnFg);
         actionBtn.setPadding(Ui.dp(13), Ui.dp(7), Ui.dp(13), Ui.dp(7));

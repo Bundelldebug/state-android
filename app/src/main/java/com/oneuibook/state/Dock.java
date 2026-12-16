@@ -46,7 +46,7 @@ final class Dock extends FrameLayout {
     private final Glass.Surface lensGlass = new Glass.Surface();
 
     // Critically damped springs matching Prism 9.5.17 (smooth fluid glide, zero bounce)
-    private final Ui.Spring lensX = new Ui.Spring(440f, 1.0f, 0.4f);
+    private final Ui.Spring lensX = new Ui.Spring(800f, 0.6f, 0.4f);
     private final Ui.Spring lift = new Ui.Spring(560f, 1.0f, 0.002f);
     private final Ui.Spring searchPress = new Ui.Spring(640f, 1.0f, 0.002f);
 
@@ -247,12 +247,13 @@ final class Dock extends FrameLayout {
 
         // Active indicator capsule (Google gradient in Android style, tinted fill or refractive lens otherwise)
         if (Ui.eStyle) {
-            fill.setShader(M3Expressive.shader(selected, lens.left, lens.top, lens.right, lens.bottom));
-            fill.setColor(0xFFFFFFFF);
-            fill.setAlpha(Math.round(255 * tabAlpha));
-            c.drawRoundRect(lens, lens.height() / 2f, lens.height() / 2f, fill);
+            // M3 navigation indicator: a 64x32 secondary-container pill behind the active icon
+            float icy = pill.centerY() - Ui.dpf(7.5f);
+            float iw = Ui.dpf(64) + lf * Ui.dpf(6), ih = Ui.dpf(32);
+            lens.set(lx - iw / 2f, icy - ih / 2f, lx + iw / 2f, icy + ih / 2f);
             fill.setShader(null);
-            fill.setAlpha(255);
+            fill.setColor(Ui.alpha(M3.secondaryContainer, tabAlpha));
+            c.drawRoundRect(lens, lens.height() / 2f, lens.height() / 2f, fill);
         } else if (Ui.gStyle || lf < 0.08f) {
             fill.setColor(Ui.alpha(Ui.dark ? 0x26FFFFFF : 0x16000000, tabAlpha));
             c.drawRoundRect(lens, lens.height() / 2f, lens.height() / 2f, fill);
@@ -274,7 +275,7 @@ final class Dock extends FrameLayout {
         lensPath.reset();
         lensPath.addRoundRect(lens, lens.height() / 2f, lens.height() / 2f, android.graphics.Path.Direction.CW);
         c.clipPath(lensPath);
-        drawTabs(c, Ui.alpha(Ui.eStyle ? M3Expressive.ink(selected) : Ui.ACCENT, tabAlpha));
+        drawTabs(c, Ui.alpha(Ui.eStyle ? M3.onSecondaryContainer : Ui.ACCENT, tabAlpha));
         c.restore();
 
         // Detached search icon

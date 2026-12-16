@@ -123,25 +123,19 @@ final class AppCatalog {
 
     static void init(Context c) {
         if (APPS.isEmpty()) {
-            APPS.add(new ModuleApp("prism", "프리즘", "리퀴드 글래스 음악 · Spotify · YouTube Music · 비트퍼펙트",
+            APPS.add(new ModuleApp("prism", "프리즘", "음악 플레이어 · Spotify · YouTube Music · 기기 음악",
                     CAT_MEDIA, "com.oneuibook.prism", "Bundelldebug/prism-music-android", "PrismMusic_Android.apk",
                     0xFFFA2D48, Icons.APP_PRISM));
-            APPS.add(new ModuleApp("play", "플레이", "리퀴드 글래스 시네마 비디오 · 자막 · NPU 프로스케일러",
+            APPS.add(new ModuleApp("play", "플레이", "동영상 플레이어 · 자막 · 네트워크 스트림",
                     CAT_MEDIA, "com.oneuibook.play", "Bundelldebug/play-video-android", "PlayVideo_Android.apk",
                     0xFF387AFF, Icons.APP_PLAY));
-            APPS.add(new ModuleApp("viewer", "뷰어", "HWP · HWPX · PDF · 오피스 문서 리치 뷰어",
-                    CAT_PRODUCTIVITY, "com.samsung.oneui.viewer", "Bundelldebug/viewer-android", "Viewer_Android.apk",
-                    0xFF5E5CE6, Icons.APP_VIEWER));
-            APPS.add(new ModuleApp("workspace", "워크스페이스", "문서 · 시트 · 프레젠테이션 · HWP 통합 편집",
+            APPS.add(new ModuleApp("workspace", "워크스페이스", "문서 · 시트 · 프레젠테이션 · HWP · PDF 보기와 편집",
                     CAT_PRODUCTIVITY, "com.oneuibook.workspace", "Bundelldebug/workspace-android", "Workspace_Android.apk",
                     0xFF0FB59D, Icons.APP_WORKSPACE));
-            APPS.add(new ModuleApp("aurora", "오로라", "크로미움 기반 리퀴드 글래스 브라우저 · 웹 스토어 확장",
-                    CAT_PRODUCTIVITY, "com.oneuibook.aurora", "Bundelldebug/aurora-android", "Aurora_Android.apk",
-                    0xFF06B6D4, Icons.APP_AURORA));
-            APPS.add(new ModuleApp("checker", "체커", "구독 · 고정지출 캘린더 · 실시간 환율 · 결제일 알림",
+            APPS.add(new ModuleApp("checker", "체커", "구독 · 고정지출 관리와 결제일 알림",
                     CAT_SYSTEM, "com.oneuibook.checker", "Bundelldebug/checker-android", "Checker_Android.apk",
                     0xFF7B61FF, Icons.APP_CHECKER));
-            APPS.add(new ModuleApp("state", "스테이트", "통합 앱 모듈 허브 및 실시간 업데이트 관리자",
+            APPS.add(new ModuleApp("state", "스테이트", "앱 설치와 업데이트 관리",
                     CAT_SYSTEM, "com.oneuibook.state", "Bundelldebug/state-android", "State_Android.apk",
                     0xFF4F46E5, Icons.APP_STATE));
             loadCustomApps(c);
@@ -152,6 +146,12 @@ final class AppCatalog {
 
     private static final Pattern REPO_PAT = Pattern.compile("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$");
     private static final int[] CUSTOM_ACCENTS = {0xFF1A73E8, 0xFF0FB59D, 0xFF7B61FF, 0xFFF26D21, 0xFFE84593, 0xFF19B36B};
+
+    /** Viewer was merged into Workspace and Aurora was discontinued (2026-12-16). */
+    static boolean isDiscontinued(String repo) {
+        String r = repo.toLowerCase(Locale.ROOT);
+        return r.equals("bundelldebug/viewer-android") || r.equals("bundelldebug/aurora-android");
+    }
 
     static String normalizeRepo(String raw) {
         if (raw == null) return null;
@@ -171,7 +171,7 @@ final class AppCatalog {
                 JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
                 String repo = normalizeRepo(o.optString("repo"));
-                if (repo == null) continue;
+                if (repo == null || isDiscontinued(repo)) continue;
                 String id = o.optString("id", "gh_" + Math.abs(repo.toLowerCase(Locale.ROOT).hashCode()));
                 String name = o.optString("name", repo.substring(repo.indexOf('/') + 1));
                 String pkg = o.optString("pkg", "");

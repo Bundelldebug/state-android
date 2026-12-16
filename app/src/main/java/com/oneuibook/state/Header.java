@@ -92,8 +92,10 @@ final class Header extends View {
             c.drawRect(0, 0, w, h, mask);
             c.restoreToCount(sc);
         } else if (blurAlpha > 0.01f) {
-            wash.setShader(new LinearGradient(0, 0, 0, h, new int[]{Ui.alpha(Ui.bg(), 0.94f * blurAlpha), 0}, null, Shader.TileMode.CLAMP));
-            c.drawRect(0, 0, w, h, wash);
+            // M3 top app bar: flat surfaceContainer once content scrolls under it
+            wash.setShader(null);
+            wash.setColor(Ui.alpha(M3.surfaceContainer, blurAlpha));
+            c.drawRect(0, 0, w, Math.min(h, Ui.statusInset + Ui.dpf(68)), wash);
         }
 
         if (titleAlpha > 0.01f && !title.isEmpty()) {
@@ -104,6 +106,16 @@ final class Header extends View {
             c.drawText(el, 0, el.length(), leftX, pill.centerY() + titlePaint.getTextSize() * 0.36f, titlePaint);
         }
 
+        if (Ui.eStyle) {
+            // M3 standard icon button: no container, circular state layer while pressed
+            if (press.value > 0.003f) {
+                wash.setShader(null);
+                wash.setColor(Ui.alpha(M3.onSurfaceVariant, 0.10f * Ui.clamp(press.value, 0f, 1f)));
+                c.drawCircle(pill.centerX(), pill.centerY(), sz / 2f, wash);
+            }
+            Icons.draw(c, Icons.REFRESH, pill.centerX(), pill.centerY(), Ui.dpf(22), AppCatalog.checking ? M3.primary : M3.onSurfaceVariant);
+            return;
+        }
         pillGlass.shapes(pill, sz / 2f, null, 0, null, 0);
         pillGlass.tint = Ui.barTint();
         pillGlass.blurDp = Ui.barBlur();

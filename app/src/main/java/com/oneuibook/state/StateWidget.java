@@ -131,36 +131,29 @@ public class StateWidget extends AppWidgetProvider {
 
     private static void applyStyle(Context c, RemoteViews rv, int mode) {
         SharedPreferences p = AppCatalog.prefs(c);
-        String style = p.getString("ui_style", "a");
-        boolean isE = "google".equals(style);
-        boolean isG = "g".equals(style);
         String theme = p.getString("theme", "system");
         boolean dark;
         if ("dark".equals(theme)) dark = true;
         else if ("light".equals(theme)) dark = false;
-        else if (isE) dark = true;
         else dark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
 
-        int bgRes = isE ? (dark ? R.drawable.widget_bg_android_dark : R.drawable.widget_bg_android_light)
-                : (isG ? (dark ? R.drawable.widget_bg_oneui_dark : R.drawable.widget_bg_oneui_light)
-                : R.drawable.widget_glass_bg);
-        rv.setInt(R.id.sw_root, "setBackgroundResource", bgRes);
-
-        if (isE || isG) {
-            int fg = dark ? 0xFFE3E7EE : 0xFF1A1C1E;
-            int fg2 = dark ? 0xFFA2ABB8 : 0xFF5F6368;
-            int acc = isE ? (dark ? 0xFFA8C7FA : 0xFF1A73E8) : Ui.resolveAccent(c, Ui.accentKey(p));
-            rv.setTextColor(R.id.sw_status, fg);
-            rv.setTextColor(R.id.sw_summary, mode == 0 ? fg2 : acc);
-            rv.setTextColor(R.id.sw_refresh, acc);
-            if (mode == 2) rv.setTextColor(R.id.sw_r1_name, fg2);
-            if (mode == 0) {
-                rv.setTextColor(R.id.sw_r1_name, fg);
-                rv.setTextColor(R.id.sw_r2_name, fg);
-                rv.setTextColor(R.id.sw_r1_ver, acc);
-                rv.setTextColor(R.id.sw_r2_ver, acc);
-            }
+        // Material 3: a surfaceContainer card with the app's tonal colors (widgets cannot use the app's runtime tokens)
+        M3.build(Ui.resolveAccent(c, Ui.accentKey(p)), dark);
+        rv.setInt(R.id.sw_root, "setBackgroundResource", dark ? R.drawable.widget_bg_oneui_dark : R.drawable.widget_bg_oneui_light);
+        int fg = M3.onSurface, fg2 = M3.onSurfaceVariant, acc = M3.primary;
+        rv.setTextColor(R.id.sw_status, fg);
+        rv.setTextColor(R.id.sw_summary, mode == 0 ? fg2 : acc);
+        rv.setTextColor(R.id.sw_refresh, acc);
+        if (mode == 2) rv.setTextColor(R.id.sw_r1_name, fg2);
+        if (mode == 0) {
+            rv.setTextColor(R.id.sw_title, acc);
+            rv.setTextColor(R.id.sw_r1_name, fg);
+            rv.setTextColor(R.id.sw_r2_name, fg);
+            rv.setTextColor(R.id.sw_r1_ver, acc);
+            rv.setTextColor(R.id.sw_r2_ver, acc);
         }
+        // restore the app's own scheme (the widget may follow a different light/dark than the open app)
+        M3.build(Ui.resolveAccent(c, Ui.accentKey(p)), Ui.dark);
     }
 
     private static void bindRow(RemoteViews rv, int rowId, int nameId, int verId, AppCatalog.ModuleApp a) {
