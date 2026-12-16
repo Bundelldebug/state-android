@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
-# Robolectric native-graphics UI & core tests for State. Reuses OneUI_Viewer_Android/tests/ui/.cache.
+# Robolectric native-graphics UI & core tests for State. Uses the shared dependency cache in tools/robolectric-cache.
 $UiRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = [IO.Path]::GetFullPath((Join-Path $UiRoot '../..'))
-$ViewerCache = [IO.Path]::GetFullPath((Join-Path $ProjectRoot '../OneUI_Viewer_Android/tests/ui/.cache'))
+$ViewerCache = [IO.Path]::GetFullPath((Join-Path $ProjectRoot '../tools/robolectric-cache'))
 $Toolchain = $env:PLAY_TOOLCHAIN
 if (-not $Toolchain) { $Toolchain = $env:PRISM_TOOLCHAIN }
 $ToolchainFile = Join-Path $ProjectRoot 'toolchain.path'
