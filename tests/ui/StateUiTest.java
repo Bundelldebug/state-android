@@ -49,22 +49,16 @@ public class StateUiTest {
     @Test public void catalogVersionAndMarkdownFormatting() {
         Context ctx = RuntimeEnvironment.getApplication();
         AppCatalog.init(ctx);
-        assertEquals(5, AppCatalog.APPS.size());
+        assertEquals(4, AppCatalog.APPS.size());
         assertTrue(AppCatalog.isDiscontinued("Bundelldebug/viewer-android"));
         assertTrue(AppCatalog.isDiscontinued("bundelldebug/aurora-android"));
         assertFalse(AppCatalog.isDiscontinued("Bundelldebug/workspace-android"));
-        boolean foundPlay = false;
         for (AppCatalog.ModuleApp a : AppCatalog.APPS) {
             assertNotEquals("linux", a.id);
             assertNotEquals("stock", a.id);
             assertNotEquals("viewer", a.id);
             assertNotEquals("aurora", a.id);
-            if ("play".equals(a.id)) {
-                assertEquals("플레이", a.name);
-                foundPlay = true;
-            }
         }
-        assertTrue(foundPlay);
         assertTrue(AppCatalog.newer("9.5.17", "9.5.16"));
         assertFalse(AppCatalog.newer("9.5.16", "9.5.16"));
         assertFalse(AppCatalog.newer("9.5.15", "9.5.16"));
@@ -113,7 +107,7 @@ public class StateUiTest {
         seedSampleSuiteState();
         act.refreshAllPages();
         assertEquals("스테이트", act.getString(R.string.app_name));
-        assertEquals("9.5 A1A7", MainActivity.VERSION);
+        assertEquals("9.5 A1A8", MainActivity.VERSION);
         assertEquals(2, AppCatalog.pendingUpdates().size());
 
         shot(act.root, 1236, 2745, "phone-apps-light.png");
@@ -145,9 +139,9 @@ public class StateUiTest {
             if ("prism".equals(a.id)) {
                 a.installed = true; a.installedVersion = "9.5.16"; a.latestVersion = "9.5.17";
                 a.releaseNotes = "## 프리즘 9.5.17\n- **YouTube Music** 탭 추가\n- 가사 불러오기 오류 수정";
-            } else if ("play".equals(a.id)) {
-                a.installed = true; a.installedVersion = "9.5.12"; a.latestVersion = "9.5.13";
-                a.releaseNotes = "## 플레이 9.5.13\n- 북마크 편집 추가\n- 자막 싱크 오류 수정";
+            } else if ("checker".equals(a.id)) {
+                a.installed = true; a.installedVersion = "9.5.5"; a.latestVersion = "9.5.6";
+                a.releaseNotes = "## 체커 9.5.6\n- 환율 응답 검증 강화";
             } else if ("workspace".equals(a.id)) {
                 a.installed = true; a.installedVersion = "9.5 B1A1"; a.latestVersion = "9.5 B1A1";
             } else if ("state".equals(a.id)) {
@@ -182,7 +176,7 @@ public class StateUiTest {
     public void nextGenVersioningAndWidgetRender() throws Exception {
         Context ctx = RuntimeEnvironment.getApplication();
         AppCatalog.init(ctx);
-        assertEquals("9.5 A1A7", MainActivity.VERSION);
+        assertEquals("9.5 A1A8", MainActivity.VERSION);
         assertEquals("9.5 A1A1", AppCatalog.nextVersion("9.5.31"));
         assertEquals("9.5 A1A2", AppCatalog.nextVersion("9.5 A1A1"));
         assertEquals("9.5 A1B1", AppCatalog.nextVersion("9.5 A1A9"));

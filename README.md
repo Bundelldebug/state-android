@@ -30,7 +30,7 @@ Screenshots come from the Robolectric test suite with sample install states, not
 
 ## Features
 
-- Lists Prism, Play, Workspace, Checker and State, shows which are installed and which have a newer GitHub release, and installs or updates them one at a time or all in order.
+- Lists Prism, Workspace, Checker and State, shows which are installed and which have a newer GitHub release, and installs or updates them one at a time or all in order.
 - Shows each release's notes.
 - You can add other apps by GitHub repository.
 - Viewer (now part of Workspace) and Aurora (discontinued) are no longer listed.

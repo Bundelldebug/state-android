@@ -126,9 +126,6 @@ final class AppCatalog {
             APPS.add(new ModuleApp("prism", "프리즘", "음악 플레이어 · Spotify · YouTube Music · 기기 음악",
                     CAT_MEDIA, "com.oneuibook.prism", "Bundelldebug/prism-music-android", "PrismMusic_Android.apk",
                     0xFFFA2D48, Icons.APP_PRISM));
-            APPS.add(new ModuleApp("play", "플레이", "동영상 플레이어 · 자막 · 네트워크 스트림",
-                    CAT_MEDIA, "com.oneuibook.play", "Bundelldebug/play-video-android", "PlayVideo_Android.apk",
-                    0xFF387AFF, Icons.APP_PLAY));
             APPS.add(new ModuleApp("workspace", "워크스페이스", "문서 · 시트 · 프레젠테이션 · HWP · PDF 보기와 편집",
                     CAT_PRODUCTIVITY, "com.oneuibook.workspace", "Bundelldebug/workspace-android", "Workspace_Android.apk",
                     0xFF0FB59D, Icons.APP_WORKSPACE));

@@ -15,7 +15,7 @@ final class Icons {
             BACK = 6, CHEVRON = 7, CLOSE = 8, CHECK = 9, DOWNLOAD = 10,
             INFO = 11, EXTERNAL = 12, TRASH = 13, PALETTE = 14,
             // Suite app emblems
-            APP_PRISM = 101, APP_PLAY = 102, APP_VIEWER = 103, APP_WORKSPACE = 104,
+            APP_PRISM = 101, APP_VIEWER = 103, APP_WORKSPACE = 104,
             APP_AURORA = 105, APP_LINUX = 106, APP_CHECKER = 107, APP_STOCK = 108, APP_STATE = 109;
 
     private static final Paint P = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -143,15 +143,6 @@ final class Icons {
                 c.drawLine(cx + r * 0.62f, cy + r * 0.26f, cx + r * 0.62f, cy - r * 0.66f, P);
                 c.drawLine(cx - r * 0.10f, cy - r * 0.52f, cx + r * 0.62f, cy - r * 0.66f, P);
                 break;
-            case APP_PLAY:
-                P.setStyle(Paint.Style.FILL);
-                PATH.reset();
-                PATH.moveTo(cx - r * 0.42f, cy - r * 0.60f);
-                PATH.lineTo(cx + r * 0.64f, cy);
-                PATH.lineTo(cx - r * 0.42f, cy + r * 0.60f);
-                PATH.close();
-                c.drawPath(PATH, P);
-                break;
             case APP_VIEWER:
                 RF.set(cx - r * 0.58f, cy - r * 0.74f, cx + r * 0.58f, cy + r * 0.74f);
                 c.drawRoundRect(RF, r * 0.20f, r * 0.20f, P);
@@ -262,7 +253,6 @@ final class Icons {
             try {
                 switch (app.id) {
                     case "prism": return adaptive(c, R.drawable.icon_prism_bg, R.drawable.icon_prism_fg);
-                    case "play": return adaptive(c, R.drawable.icon_play_bg, R.drawable.icon_play_fg);
                     case "viewer": return c.getDrawable(R.drawable.icon_viewer);
                     case "workspace": return adaptive(c, R.drawable.icon_workspace_bg, R.drawable.icon_workspace_fg);
                     case "aurora": return adaptive(c, R.drawable.icon_aurora_bg, R.drawable.icon_aurora_fg);
