@@ -16,7 +16,7 @@ import android.widget.FrameLayout;
  * Manages the published apps (Prism, Play, Workspace, Checker, State).
  */
 public final class MainActivity extends Activity implements Dock.Listener, Header.Listener, AppCatalog.Listener {
-    static final String VERSION = "9.5 A1A6";
+    static final String VERSION = "9.5 A1A7";
 
     FrameLayout root;
     Glass.Backdrop backdrop;

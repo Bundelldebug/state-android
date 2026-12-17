@@ -49,6 +49,98 @@ final class Dock extends FrameLayout {
     private final Ui.Spring lensX = new Ui.Spring(800f, 0.6f, 0.4f);
     private final Ui.Spring lift = new Ui.Spring(560f, 1.0f, 0.002f);
     private final Ui.Spring searchPress = new Ui.Spring(640f, 1.0f, 0.002f);
+    /** M3E floating toolbar state: animated selection index and the item boxes it produces. */
+    private final Ui.Spring selK = new Ui.Spring(M3Expressive.SPATIAL_DEFAULT[0], M3Expressive.SPATIAL_DEFAULT[1], 0.001f);
+    private RectF[] items;
+    private float[] labelW;
+    private final Paint itemLabel = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private float itemE(int i) { return Ui.clamp(1f - Math.abs(selK.value - i), 0f, 1f); }
+
+    private float toolbarWidth() {
+        ensureItems();
+        float w = Ui.dpf(16) + Ui.dpf(48) * labels.length + Ui.dpf(4) * (labels.length - 1);
+        for (int i = 0; i < labels.length; i++) w += (labelW[i] + Ui.dpf(8)) * itemE(i);
+        return w;
+    }
+
+    private void ensureItems() {
+        if (items != null) return;
+        itemLabel.setTypeface(Ui.semibold);
+        itemLabel.setTextSize(Ui.sp(14f));
+        items = new RectF[labels.length];
+        labelW = new float[labels.length];
+        for (int i = 0; i < labels.length; i++) { items[i] = new RectF(); labelW[i] = itemLabel.measureText(labels[i]); }
+    }
+
+    private void layoutItems() {
+        ensureItems();
+        float x = pill.left + Ui.dpf(8), cy = pill.centerY(), ih = Ui.dpf(48);
+        for (int i = 0; i < labels.length; i++) {
+            float w = ih + (labelW[i] + Ui.dpf(8)) * itemE(i);
+            items[i].set(x, cy - ih / 2f, x + w, cy + ih / 2f);
+            x += w + Ui.dpf(4);
+        }
+    }
+
+    private static int blend(int a, int b, float t) {
+        t = Ui.clamp(t, 0f, 1f);
+        int r = Math.round(((a >> 16) & 255) + ((((b >> 16) & 255) - ((a >> 16) & 255)) * t));
+        int g = Math.round(((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * t));
+        int bl = Math.round((a & 255) + (((b & 255) - (a & 255)) * t));
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
+    }
+
+    private void drawFloatingToolbar(Canvas c) {
+        float a = 1f - Ui.clamp(search * 2.2f, 0f, 1f);
+        fill.setShader(null);
+        fill.setColor(Ui.alpha(M3.surfaceContainer, Math.max(a, search > 0.01f ? 1f : 0f)));
+        fill.setShadowLayer(Ui.dpf(8), 0, Ui.dpf(3), 0x38000000);
+        float rad = pill.height() / 2f;
+        c.drawRoundRect(pill, rad, rad, fill);
+        fill.clearShadowLayer();
+        if (a <= 0.01f) return;
+        layoutItems();
+        int n = labels.length;
+        int i0 = (int) Math.floor(Ui.clamp(selK.value, 0f, n - 1)), i1 = Math.min(n - 1, i0 + 1);
+        float f = Ui.clamp(selK.value - i0, 0f, 1f);
+        RectF r0 = items[i0], r1 = items[i1];
+        lens.set(Ui.lerp(r0.left, r1.left, f), r0.top, Ui.lerp(r0.right, r1.right, f), r0.bottom);
+        if (touch == 1) lens.inset(Ui.dpf(2) * lift.value, Ui.dpf(2) * lift.value);
+        fill.setColor(Ui.alpha(M3.secondaryContainer, a));
+        c.drawRoundRect(lens, lens.height() / 2f, lens.height() / 2f, fill);
+        for (int i = 0; i < n; i++) {
+            float e = itemE(i);
+            int col = Ui.alpha(blend(M3.onSurfaceVariant, M3.onSecondaryContainer, e), a);
+            RectF r = items[i];
+            float ix = r.left + Ui.dpf(24);
+            Icons.draw(c, TAB_ICONS[i], ix, r.centerY(), Ui.dpf(22), col);
+            if (e > 0.02f) {
+                c.save();
+                c.clipRect(r);
+                itemLabel.setColor(Ui.alpha(col, e));
+                c.drawText(labels[i], r.left + Ui.dpf(44), r.centerY() + itemLabel.getTextSize() * 0.36f, itemLabel);
+                c.restore();
+            }
+            if (i == 1 && updateBadgeCount > 0) {
+                // M3 large badge: error container dot with a digit, at the icon's top-end corner
+                fill.setColor(Ui.alpha(M3.error, a));
+                float bx = ix + Ui.dpf(10), by = r.centerY() - Ui.dpf(10);
+                c.drawCircle(bx, by, Ui.dpf(8f), fill);
+                badgePaint.setColor(Ui.alpha(M3.onError, a));
+                c.drawText(String.valueOf(Math.min(9, updateBadgeCount)), bx, by + Ui.dpf(3.3f), badgePaint);
+            }
+        }
+        // search FAB: 56dp, 16dp corners, primary container
+        if (!circle.isEmpty()) {
+            float fr = Ui.dpf(16) - Ui.dpf(4) * searchPress.value;
+            fill.setColor(Ui.alpha(M3.primaryContainer, a));
+            fill.setShadowLayer(Ui.dpf(8), 0, Ui.dpf(3), Ui.alpha(0xFF000000, 0.22f * a));
+            c.drawRoundRect(circle, fr, fr, fill);
+            fill.clearShadowLayer();
+            Icons.draw(c, Icons.SEARCH, circle.centerX(), circle.centerY(), Ui.dpf(24), Ui.alpha(M3.onPrimaryContainer, a));
+        }
+    }
 
     private final TextPaint labelPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint badgePaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -98,6 +190,7 @@ final class Dock extends FrameLayout {
 
         Runnable inv = this::invalidate;
         lensX.onUpdate = inv;
+        selK.onUpdate = this::invalidate;
         lift.onUpdate = inv;
         searchPress.onUpdate = inv;
 
@@ -135,10 +228,11 @@ final class Dock extends FrameLayout {
     void setListener(Listener l) { listener = l; }
     void setImeOffset(int ime) { imeOffset = ime; requestLayout(); invalidate(); }
     void setUpdateBadge(int count) { updateBadgeCount = Math.max(0, count); invalidate(); }
-    boolean animating() { return lensX.running || lift.running || searchPress.running || (searchAnim != null && searchAnim.isRunning()); }
+    boolean animating() { return lensX.running || selK.running || lift.running || searchPress.running || (searchAnim != null && searchAnim.isRunning()); }
 
     void select(int index, boolean animate) {
         selected = Math.max(0, Math.min(labels.length - 1, index));
+        if (animate) selK.to(selected); else selK.snap(selected);
         layoutRects();
         float tx = tabCenterX(selected);
         if (animate && pill.width() > 1) lensX.to(tx);
@@ -192,12 +286,17 @@ final class Dock extends FrameLayout {
         float right = left + maxW;
 
         if (Ui.eStyle) {
-            // M3E docked navigation bar: full width, 64dp above the gesture inset; search is the last slot.
-            float dTop = h - Ui.navInset - Ui.dpf(64) - imeOffset;
-            float slot = w / (labels.length + 1f);
+            // M3E floating toolbar (64dp pill, 16dp margins) with the tabs, paired with a search FAB;
+            // in search mode the toolbar grows into the search field.
+            float pad = Ui.dpf(16);
+            float fBottom = h - Ui.navInset - pad - imeOffset, fTop = fBottom - Ui.dpf(64);
+            float tw = toolbarWidth(), fab = Ui.dpf(56), g = Ui.dpf(12);
+            float fl = (w - tw - g - fab) / 2f;
             float k = Ui.clamp(search, 0f, 1f);
-            pill.set(Ui.lerp(0, left, k), Ui.lerp(dTop, top, k), Ui.lerp(w - slot, right, k), Ui.lerp(dTop + Ui.dpf(64), bottom, k));
-            circle.set(w - slot, dTop, w, dTop + Ui.dpf(64));
+            pill.set(Ui.lerp(fl, pad, k), Ui.lerp(fTop, fBottom - Ui.dpf(56), k), Ui.lerp(fl + tw, w - pad, k), fBottom);
+            float fcy = (fTop + fBottom) / 2f;
+            if (k > 0.01f) circle.setEmpty();
+            else circle.set(fl + tw + g, fcy - fab / 2f, fl + tw + g + fab, fcy + fab / 2f);
         } else if (search > 0.01f) {
             float pillRight = Ui.lerp(right - barH - gap, right, search);
             pill.set(left, top, pillRight, bottom);
@@ -230,16 +329,13 @@ final class Dock extends FrameLayout {
         barGlass.blurDp = Ui.barBlur();
 
         if (Ui.eStyle) {
-            float k = Ui.clamp(search * 2f, 0f, 1f);
-            if (k < 1f) {
-                fill.setShader(null);
-                fill.setColor(Ui.alpha(M3.surfaceContainer, 1f - k));
-                c.drawRect(0, circle.top, getWidth(), getHeight(), fill);
+            drawFloatingToolbar(c);
+            if (search > 0.45f) {
+                float a = Ui.clamp((search - 0.45f) / 0.55f, 0f, 1f);
+                Icons.draw(c, Icons.SEARCH, pill.left + Ui.dpf(24), pill.centerY(), Ui.dpf(20), Ui.alpha(Ui.text2(), a));
+                Icons.draw(c, Icons.CLOSE, pill.right - Ui.dpf(24), pill.centerY(), Ui.dpf(18), Ui.alpha(Ui.text2(), a));
             }
-            if (search > 0.01f) {
-                barGlass.shapes(pill, pill.height() / 2f * k, null, 0, null, 0);
-                barGlass.draw(c, this, backdrop);
-            }
+            return;
         } else if (search < 0.99f) {
             barGlass.shapes(pill, pill.height() / 2f, circle, circle.height() / 2f, null, 0);
             barGlass.draw(c, this, backdrop);
@@ -357,7 +453,7 @@ final class Dock extends FrameLayout {
                 return false;
             case MotionEvent.ACTION_MOVE:
                 if (touch == 1) {
-                    if (Math.abs(x - downX) > Ui.dpf(6)) dragging = true;
+                    if (!Ui.eStyle && Math.abs(x - downX) > Ui.dpf(6)) dragging = true;
                     if (dragging) lensX.snap(Ui.clamp(x, pill.left + Ui.dpf(28), pill.right - Ui.dpf(28)));
                     return true;
                 }
@@ -369,6 +465,11 @@ final class Dock extends FrameLayout {
                     float seg = Math.max(1f, (pill.width() - pad * 2f) / labels.length);
                     float targetX = dragging ? lensX.value : x;
                     int idx = Math.max(0, Math.min(labels.length - 1, (int) ((targetX - pill.left - pad) / seg)));
+                    if (Ui.eStyle) {
+                        layoutItems();
+                        idx = labels.length - 1;
+                        for (int i = 0; i < labels.length; i++) if (x < items[i].right + Ui.dpf(2)) { idx = i; break; }
+                    }
                     select(idx, true);
                     if (listener != null) listener.onTab(idx);
                     touch = 0;
