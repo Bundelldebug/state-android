@@ -191,7 +191,14 @@ final class Dock extends FrameLayout {
         float left = (w - maxW) / 2f;
         float right = left + maxW;
 
-        if (search > 0.01f) {
+        if (Ui.eStyle) {
+            // M3E docked navigation bar: full width, 64dp above the gesture inset; search is the last slot.
+            float dTop = h - Ui.navInset - Ui.dpf(64) - imeOffset;
+            float slot = w / (labels.length + 1f);
+            float k = Ui.clamp(search, 0f, 1f);
+            pill.set(Ui.lerp(0, left, k), Ui.lerp(dTop, top, k), Ui.lerp(w - slot, right, k), Ui.lerp(dTop + Ui.dpf(64), bottom, k));
+            circle.set(w - slot, dTop, w, dTop + Ui.dpf(64));
+        } else if (search > 0.01f) {
             float pillRight = Ui.lerp(right - barH - gap, right, search);
             pill.set(left, top, pillRight, bottom);
             circle.set(Ui.lerp(right - barH, right - barH, search), top, right, bottom);
@@ -222,12 +229,24 @@ final class Dock extends FrameLayout {
         barGlass.tint = Ui.barTint();
         barGlass.blurDp = Ui.barBlur();
 
-        if (search < 0.99f) {
+        if (Ui.eStyle) {
+            float k = Ui.clamp(search * 2f, 0f, 1f);
+            if (k < 1f) {
+                fill.setShader(null);
+                fill.setColor(Ui.alpha(M3.surfaceContainer, 1f - k));
+                c.drawRect(0, circle.top, getWidth(), getHeight(), fill);
+            }
+            if (search > 0.01f) {
+                barGlass.shapes(pill, pill.height() / 2f * k, null, 0, null, 0);
+                barGlass.draw(c, this, backdrop);
+            }
+        } else if (search < 0.99f) {
             barGlass.shapes(pill, pill.height() / 2f, circle, circle.height() / 2f, null, 0);
+            barGlass.draw(c, this, backdrop);
         } else {
             barGlass.shapes(pill, pill.height() / 2f, null, 0, null, 0);
+            barGlass.draw(c, this, backdrop);
         }
-        barGlass.draw(c, this, backdrop);
 
         if (search > 0.45f) {
             float a = Ui.clamp((search - 0.45f) / 0.55f, 0f, 1f);
@@ -249,7 +268,7 @@ final class Dock extends FrameLayout {
         if (Ui.eStyle) {
             // M3 navigation indicator: a 64x32 secondary-container pill behind the active icon
             float icy = pill.centerY() - Ui.dpf(7.5f);
-            float iw = Ui.dpf(64) + lf * Ui.dpf(6), ih = Ui.dpf(32);
+            float iw = Ui.dpf(56) + lf * Ui.dpf(6), ih = Ui.dpf(32);
             lens.set(lx - iw / 2f, icy - ih / 2f, lx + iw / 2f, icy + ih / 2f);
             fill.setShader(null);
             fill.setColor(Ui.alpha(M3.secondaryContainer, tabAlpha));
@@ -278,8 +297,15 @@ final class Dock extends FrameLayout {
         drawTabs(c, Ui.alpha(Ui.eStyle ? M3.onSecondaryContainer : Ui.ACCENT, tabAlpha));
         c.restore();
 
-        // Detached search icon
-        Icons.draw(c, Icons.SEARCH, circle.centerX(), circle.centerY(), Ui.dpf(22), Ui.alpha(Ui.text(), tabAlpha));
+        if (Ui.eStyle) {
+            int sc = Ui.alpha(M3.onSurfaceVariant, tabAlpha);
+            Icons.draw(c, Icons.SEARCH, circle.centerX(), circle.centerY() - Ui.dpf(7.5f), Ui.dpf(21), sc);
+            labelPaint.setColor(sc);
+            c.drawText(getContext().getString(R.string.tab_search), circle.centerX(), circle.centerY() + Ui.dpf(17.5f), labelPaint);
+        } else {
+            // Detached search icon
+            Icons.draw(c, Icons.SEARCH, circle.centerX(), circle.centerY(), Ui.dpf(22), Ui.alpha(Ui.text(), tabAlpha));
+        }
     }
 
     private void drawTabs(Canvas c, int color) {

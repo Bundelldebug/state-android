@@ -156,16 +156,21 @@ final class Widgets {
             for (int i = 0; i < items.length; i++) {
                 final int idx = i;
                 boolean act = i == selected;
-                TextView chip = Ui.text(c, items[i], 13.5f, act ? Ui.semibold : Ui.medium,
-                        act ? M3.onPrimary : (Ui.eStyle ? M3.onSecondaryContainer : Ui.text()));
-                chip.setPadding(Ui.dp(16), Ui.dp(8), Ui.dp(16), Ui.dp(8));
-                chip.setBackground(Ui.eStyle
-                        ? new M3Expressive.Fill(act ? 1f : 0f, act ? 100f : 14f, act ? 12f : 100f).hue(i)
-                        : Ui.round(act ? Ui.ACCENT : Ui.chip(), 100));
+                // M3E connected button group: 2dp gaps, outer corners full, inner 8dp; selected is primary and fully round
+                TextView chip = Ui.text(c, items[i], 14f, act ? Ui.bold : Ui.semibold,
+                        act ? M3.onPrimary : M3.onSurfaceVariant);
+                chip.setMinHeight(Ui.dp(40));
+                chip.setPadding(Ui.dp(16), Ui.dp(10), Ui.dp(16), Ui.dp(10));
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setColor(act ? M3.primary : M3.surfaceContainerHigh);
+                float full = Ui.dpf(20), in = Ui.dpf(M3Expressive.SM);
+                float l = act || i == 0 ? full : in, r = act || i == items.length - 1 ? full : in;
+                bg.setCornerRadii(new float[]{l, l, r, r, r, r, l, l});
+                chip.setBackground(bg);
                 chip.setOnClickListener(v -> cb.onPick(idx));
-                Ui.press(chip, 0.94f);
+                Ui.press(chip, 0.96f);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-                if (i < items.length - 1) lp.rightMargin = Ui.dp(8);
+                if (i < items.length - 1) lp.rightMargin = Ui.dp(2);
                 row.addView(chip, lp);
             }
             addView(row);

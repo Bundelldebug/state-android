@@ -4,6 +4,7 @@
     <string name="tab_apps">앱</string>
     <string name="tab_updates">업데이트</string>
     <string name="tab_settings">설정</string>
+    <string name="tab_search">검색</string>
     <string name="search_hint">앱 이름 또는 기능 검색</string>
 
     <string name="cat_all">전체</string>
